@@ -1,6 +1,6 @@
 #ASGI - Asynchronous Server Gateway Interface
 """
-ASGI config for test_project project.
+ASGI config for ecommerce_website project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -12,6 +12,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_project.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ecommerce_website_inside.settings')
 
 application = get_asgi_application()
