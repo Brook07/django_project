@@ -1,0 +1,101 @@
+/* Applies these sizing rules to every HTML element. */
+* {
+    box-sizing: border-box;
+}
+
+/* Basic design for the full webpage. */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fb;
+    color: #1f2937;
+}
+
+/* Header: the blue bar at the top of the page. */
+header {
+    background-color: #2563eb;
+    color: white;
+    padding: 18px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* The store name inside the header. */
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Navigation links: Home, Products, and Profile. */
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+/* Hero: the big welcome section below the header. */
+.hero {
+    text-align: center;
+    padding: 85px 20px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+}
+
+/* Main heading in the hero section. */
+.hero h1 {
+    font-size: 42px;
+    margin: 0 0 15px;
+    color: #1e3a8a;
+}
+
+/* Description text in the hero section. */
+.hero p {
+    font-size: 18px;
+    margin-bottom: 28px;
+}
+
+/* "Shop Now" link styled to look like a button. */
+.shop-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: #2563eb;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Container that holds all category cards. */
+.categories {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+/* Flex layout to place category cards in a row. */
+.category-list {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+/* Design for one individual category card. */
+.category {
+    background: white;
+    padding: 24px;
+    width: 190px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Footer: dark section at the bottom of the page. */
+footer {
+    background-color: #1f2937;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 50px;
+}

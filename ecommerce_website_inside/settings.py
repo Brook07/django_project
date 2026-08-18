@@ -40,7 +40,10 @@ INSTALLED_APPS = [
     'ecommerce_website_inside',
     'products',
     'accounts',
+    'home',
 ]
+
+STATIC_URL = '/static/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
