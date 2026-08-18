@@ -38,8 +38,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'ecommerce_website_inside',
-    'blog',
-    "blog_1",
+    'products',
+    'accounts',
 ]
 
 MIDDLEWARE = [
