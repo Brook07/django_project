@@ -7,3 +7,4 @@ class StudentAdmin(admin.ModelAdmin):
     list_display = ('name', 'age')
     search_fields = ('name', 'email')
     list_filter = ('city',)
+   
