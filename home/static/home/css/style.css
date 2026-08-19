@@ -99,3 +99,24 @@ footer {
     padding: 18px;
     margin-top: 50px;
 }
+
+/* Profile card used for the DTL testing data. */
+.profile {
+    max-width: 380px;
+    margin: 40px auto;
+    padding: 28px;
+    text-align: center;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Keeps the profile picture small, circular, and not stretched. */
+.profile img {
+    display: block;
+    width: 150px !important;
+    height: 150x !important;
+    margin: 18px auto 0;
+    object-fit: cover;
+    border-radius: 50%;
+}

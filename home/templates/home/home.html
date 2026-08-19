@@ -32,6 +32,13 @@
             <a class="shop-button" href="/products/">Shop Now</a>
         </section>
 
+        <!-- Test DTL: profile comes from the dictionary in views.py. -->
+        <section class="profile">
+            <h2>Welcome, {{ profile.name }}</h2>
+            <img src="{% static profile.image %}"
+                alt="{{ profile.name }}'s profile picture">
+        </section>
+
         <!-- Categories section: displays available product types. -->
         <section class="categories">
             <h2>Shop by category</h2>
