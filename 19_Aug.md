@@ -1,110 +1,92 @@
-# Django Migration Commands
+# Django Class Summary - 19 Aug
 
-## Commands
+Today we learned how Django models connect with the database and how those records can be managed from the Django admin dashboard.
+
+## 1. Created a Model
+
+We wrote a `Student` model inside `home/models.py`.
+
+```python
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+    age = models.IntegerField()
+    email = models.EmailField(unique=True)
+    city = models.CharField(max_length=100, default='')
+```
+
+This model tells Django that every student record should have a name, age, email, and city.
+
+## 2. Made and Applied Migrations
+
+After creating the model, we ran:
 
 ```powershell
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-## What does `python manage.py makemigrations` do?
-
-This command checks the changes made inside Django model files, such as:
-
-```text
-home/models.py
-products/models.py
-accounts/models.py
-```
-
-If Django finds a new model, changed field, deleted field, or updated table structure, it creates a migration file.
-
-Example:
+`makemigrations` created the migration file:
 
 ```text
 home/migrations/0001_initial.py
 ```
 
-This migration file does not directly change the database. It only stores instructions for what database changes are needed.
+This file stores the instructions for creating the `Student` table.
 
-Example changes:
-
-- Create a new table
-- Add a new column
-- Remove a column
-- Change a field type
-- Add default values
-
-## What does `python manage.py migrate` do?
-
-This command applies the migration files to the actual database.
-
-In this project, the database file is:
+`migrate` applied those instructions to the database:
 
 ```text
 db.sqlite3
 ```
 
-So after running `migrate`, Django updates `db.sqlite3` according to the migration files.
+So the `Student` model became a real table in the database.
 
-For example, if `makemigrations` created a migration for a new model, then `migrate` creates the real database table for that model.
+## 3. Created a Superuser
 
-## Simple Difference
-
-| Command | Work |
-| --- | --- |
-| `python manage.py makemigrations` | Creates migration files from model changes |
-| `python manage.py migrate` | Applies those migration files to the database |
-
-## Why are these commands useful?
-
-These commands keep Django models and the database connected.
-
-In Django, we usually create database tables by writing Python classes inside `models.py`. But the database does not automatically change just because we edited `models.py`.
-
-That is why we use migrations.
-
-## Normal Workflow
-
-Whenever you change `models.py`, run:
+We used:
 
 ```powershell
-python manage.py makemigrations
-python manage.py migrate
+python manage.py createsuperuser
 ```
 
-Then Django updates the database based on your model changes.
+This created an admin account for logging into:
 
-## Example
+```text
+http://127.0.0.1:8000/admin/
+```
 
-If you create this model:
+The admin page is Django's built-in dashboard for managing database data.
+
+## 4. Registered the Model in Admin
+
+We registered the `Student` model inside `home/admin.py`.
 
 ```python
-class Contact(models.Model):
-    name = models.CharField(max_length=100)
-    email = models.EmailField()
-    message = models.TextField()
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ('name', 'age')
+    search_fields = ('name', 'email')
+    list_filter = ('city',)
 ```
 
-Then run:
+This made the `Student` model visible and manageable from the admin dashboard.
 
-```powershell
-python manage.py makemigrations
-python manage.py migrate
+## 5. Customized the Admin Dashboard
+
+We used these admin options:
+
+| Option | Use |
+| --- | --- |
+| `list_display` | Shows selected fields in the admin list page |
+| `search_fields` | Adds a search box for selected fields |
+| `list_filter` | Adds filters on the right side of the admin page |
+
+Because of this, the admin dashboard became easier to use. We could see student data clearly, search by name or email, and filter students by city.
+
+## Final Flow
+
+```text
+models.py -> makemigrations -> 0001_initial.py -> migrate -> db.sqlite3 -> admin.py -> admin dashboard
 ```
 
-Django will create a table in the database for storing contact form data.
-
-## Short Explanation
-
-`makemigrations` prepares the database changes.
-
-`migrate` applies those changes to the database.
-
-
-
-
-
-#-------------------------------------------------
-
-python manage.py createsuperuser
+In short, we created a `Student` database table using Django models, applied migrations, created an admin user, registered the model in admin, and customized how student data appears in the web dashboard.
