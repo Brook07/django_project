@@ -1,4 +1,6 @@
-from django.http import HttpResponse
+from django.shortcuts import render
+from .models import Product
 
 def products(request):
-    return HttpResponse("Hello from Products!")
+    products = Product.objects.all()
+    return render(request, "products/products.html", {"products": products})

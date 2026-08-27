@@ -1,10 +1,10 @@
 from django.contrib import admin
-from home.models import Student
+from home.models import HomeBanner
 
 # Register your models here.
-@admin.register(Student)
-class StudentAdmin(admin.ModelAdmin):
-    list_display = ('name', 'age')
-    search_fields = ('name', 'email')
-    list_filter = ('city',)
+@admin.register(HomeBanner)
+class HomeBannerAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_active")
+    search_fields = ("title",)
+    list_filter = ("is_active",)
    

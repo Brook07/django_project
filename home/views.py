@@ -1,11 +1,10 @@
 from django.shortcuts import render
+from .models import HomeBanner
 
 def home(request):
-    # Test data passed to home.html as a dictionary.
+    banner = HomeBanner.objects.filter(is_active=True).first()
+
     context = {
-        "profile": {
-            "name": "Utsav",
-            "image": "home/images/profile.jpeg",
-        },
+        "banner": banner,
     }
     return render(request, "home/home.html", context)

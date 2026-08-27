@@ -1,59 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <!-- Makes text characters display correctly. -->
-    <meta charset="UTF-8">
-    <!-- Helps the page fit on phones and smaller screens. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopify</title>
+{% extends "base.html" %}
 
-    <!-- Enables Django's static-file feature. -->
-    {% load static %}
-    <!-- Connects this HTML file with the separate CSS file. -->
-    <link rel="stylesheet" href="{% static 'home/css/style.css' %}">
-</head>
-<body>
-    <!-- Header: the top navigation bar. -->
-    <header>
-        <div class="logo">Shopify</div>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/products/">Products</a>
-            <a href="/accounts/">Accounts</a>
-        </nav>
-    </header>
+{% block content %}
+<main>
+    {% if banner %}
+    <section class="hero hero-banner">
+        <span class="hero-kicker">Featured Offer</span>
+        <h1>{{ banner.title }}</h1>
+        {% if banner.subtitle %}
+            <p>{{ banner.subtitle }}</p>
+        {% endif %}
+        <a class="shop-button" href="{{ banner.button_link }}">{{ banner.button_text }}</a>
+    </section>
+    {% endif %}
 
-    <!-- Main content of the webpage. -->
-    <main>
-        <!-- Hero section: a welcome message and button. -->
-        <section class="hero">
-            <h1>{{ message }}</h1>
-            <p>Discover products you love at great prices.</p>
-            <a class="shop-button" href="/products/">Shop Now</a>
-        </section>
-
-        <!-- Test DTL: profile comes from the dictionary in views.py. -->
-        <section class="profile">
-            <h2>Welcome, {{ profile.name }}</h2>
-            <img src="{% static profile.image %}"
-                alt="{{ profile.name }}'s profile picture">
-        </section>
-
-        <!-- Categories section: displays available product types. -->
-        <section class="categories">
-            <h2>Shop by category</h2>
-            <div class="category-list">
-                <div class="category">Electronics</div>
-                <div class="category">Fashion</div>
-                <div class="category">Home &amp; Living</div>
-                <div class="category">Groceries</div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer: information at the bottom of the page. -->
-    <footer>
-        &copy; 2026 Shopify - Your simple online store
-    </footer>
-</body>
-</html>
+    <section class="categories">
+        <h2>Shop by category</h2>
+        <div class="category-list">
+            <div class="category">Electronics</div>
+            <div class="category">Fashion</div>
+            <div class="category">Home &amp; Living</div>
+            <div class="category">Groceries</div>
+        </div>
+    </section>
+</main>
+{% endblock %}
