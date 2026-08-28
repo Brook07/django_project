@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container py-5">
-    <h1 class="mb-4">Our Products</h1>
-
-    <div class="row g-4">
+<main>
+<section class="products-section">
+    <h1>Our Products</h1>
+    <div class="product-grid">
         {% for product in products %}
-            <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ product.name }}</h5>
-                        <p class="card-text">Rs. {{ product.price }}</p>
-                        <p class="card-text">{{ product.description }}</p>
-                    </div>
+            <div class="card product-card">
+                <img src="/static/{{ product.display_image }}" class="product-image" alt="{{ product.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text">Rs. {{ product.price }}</p>
+                    <p class="card-text">{{ product.description }}</p>
                 </div>
             </div>
         {% empty %}
             <p>No products found.</p>
         {% endfor %}
     </div>
-</div>
+</section>
+</main>
 {% endblock %}
