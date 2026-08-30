@@ -1,59 +1,66 @@
-# Django Project
+# Ecommerce Website
 
-A Django project that includes a `blog` application.
+This README covers only the changes added today.
 
-## Requirements
+## What Was Added
 
-- Python 3
-- Django
+- Session-based cart system
+- Add-to-cart button with AJAX
+- Live cart count in the navbar
+- Bootstrap toast popup after adding a product
+- Cart page with item totals and grand total
+- Product image fallback handling
+- Project routing and PostgreSQL connection setup
 
-## Run Locally
+## File-by-File Changes
 
-1. Create and activate a virtual environment.
-2. Install Django:
+- `cart/models.py`
+  - Added `CartItem` to store `session_key`, `product`, `quantity`, and `created_at`.
 
-   ```bash
-   pip install django
-   ```
+- `cart/views.py`
+  - Added `cart_page()` to show cart items and total.
+  - Added `add_to_cart()` to create or update cart items.
+  - Added JSON response support for AJAX requests.
 
-3. Apply database migrations:
+- `cart/urls.py`
+  - Added routes for the cart page and add-to-cart action.
 
-   ```bash
-   python manage.py migrate
-   ```
+- `cart/context_processors.py`
+  - Added `cart_count` so the navbar can show the current total quantity.
 
-4. Start the development server:
+- `cart/static/cart/js/cart.js`
+  - Added fetch-based form submission.
+  - Updates the cart badge without reloading the page.
+  - Shows a success or error toast message.
 
-   ```bash
-   python manage.py runserver
-   ```
+- `cart/templates/cart/cart.html`
+  - Added the cart view page with product names, quantities, line totals, and total amount.
 
-5. Open `http://127.0.0.1:8000/` in your browser.
+- `templates/base.html`
+  - Added the cart badge in the navbar.
+  - Added the Bootstrap toast container.
+  - Included the cart JavaScript file.
 
-## Push to GitHub
+- `products/views.py`
+  - Added fallback images for products that do not have an uploaded image.
 
-The repository already has the `origin` remote configured and uses the `main` branch. To publish your latest changes, run:
+- `products/templates/products/products.html`
+  - Added product cards with an `Add to Cart` form for each item.
 
-```bash
-git add .
-git commit -m "Initial commit"
-git push -u origin main
-```
+- `ecommerce_website_inside/settings.py`
+  - Registered the new `cart` app.
+  - Added the `cart_count` context processor.
+  - Configured static and media settings.
+  - Connected the project to PostgreSQL.
 
-For a new project that is not yet a Git repository, use this setup once:
+- `ecommerce_website_inside/urls.py`
+  - Included URL routes for `products`, `accounts`, `cart`, and `home`.
 
-```bash
-git init
-git branch -M main
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/Brook07/django_project.git
-git push -u origin main
-```
+## Current Flow
 
-> Do not run `git init` or `git remote add origin ...` again after the repository has already been configured.
-
-#I have to to django programming project and learn system design ..lik in the swikar code in the insta saved on the favourites
-
-Email address : utsavadhr@gmail.com
-pw:2004
+1. Open the products page.
+2. Click `Add to Cart`.
+3. The item is added using AJAX.
+4. The navbar count updates instantly.
+5. A toast message confirms the action.
+6. Open the cart page to view the selected items and total.
