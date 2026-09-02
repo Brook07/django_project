@@ -4,6 +4,8 @@ from products.models import Product
 
 
 class CartItem(models.Model):
+    # Declare the default manager explicitly for static type checkers.
+    objects = models.Manager()
     session_key = models.CharField(max_length=40, db_index=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)

@@ -6,6 +6,7 @@ class ProductListView(ListView):
     model = Product
     template_name = "products/products.html"
     context_object_name = "products"
+    paginate_by = 12
 
     def get_queryset(self):
         products = list(Product.objects.all().order_by("id"))
