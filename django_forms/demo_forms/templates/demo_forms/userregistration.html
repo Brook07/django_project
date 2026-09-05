@@ -1,0 +1,35 @@
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+</head>
+
+<body>
+    <form action="" method="post" novalidate> <!-- novalidate disables the html side builtin validation -->
+        {% csrf_token %}
+    <table>{{ form }}</table>
+        <input type = "submit" value = "Submit">
+    </form>
+
+    <script>
+        setTimeout(function () {
+            const message = document.querySelector('.alert');
+            if (message) {
+                message.remove();
+            }
+        }, 3000);
+    </script>
+</body>
+
+</html>
