@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Delete task</title>
+  </head>
+  <body>
+    {% if messages %}
+      <ul>
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <h1>Delete task</h1>
+    <p>Are you sure you want to delete "{{ task.title }}"?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Confirm delete</button>
+    </form>
+    <a href="{% url 'task_list' %}">Cancel</a>
+  </body>
+</html>

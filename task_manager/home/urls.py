@@ -1,6 +1,9 @@
-from django.urls import path,include
+from django.urls import path
 from . import views
 
 urlpatterns = [
     path('', views.show_home, name='show_home'),
+    path('tasks/', views.task_list, name='task_list'),
+    path('tasks/create/', views.task_create, name='task_create'),
+    path('tasks/<int:pk>/edit/', views.task_update, name='task_update'),
 ]
