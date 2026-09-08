@@ -1,3 +1,5 @@
+q
+
 # Task Manager
 
 A simple Django task manager built step by step. The project currently supports:
@@ -89,14 +91,14 @@ class Task(models.Model):
 
 ### What each field does
 
-| Field | Purpose |
-| --- | --- |
-| `title` | Short name of the task |
-| `description` | More information about the task |
-| `due_date` | Date by which the task should be finished |
-| `priority` | Priority label such as Low, Medium, or High |
-| `status` | Progress label such as Todo, In Progress, or Done |
-| `created_at` | Automatically records when the task was created |
+| Field           | Purpose                                           |
+| --------------- | ------------------------------------------------- |
+| `title`       | Short name of the task                            |
+| `description` | More information about the task                   |
+| `due_date`    | Date by which the task should be finished         |
+| `priority`    | Priority label such as Low, Medium, or High       |
+| `status`      | Progress label such as Todo, In Progress, or Done |
+| `created_at`  | Automatically records when the task was created   |
 
 After changing a model, create and apply a migration:
 
@@ -200,13 +202,13 @@ urlpatterns = [
 
 ### Available pages
 
-| URL | Purpose |
-| --- | --- |
-| `/` | Welcome page |
-| `/tasks/` | View saved tasks |
-| `/tasks/create/` | Create a task |
-| `/tasks/<id>/edit/` | Edit one task |
-| `/admin/` | Django admin panel |
+| URL                   | Purpose            |
+| --------------------- | ------------------ |
+| `/`                 | Welcome page       |
+| `/tasks/`           | View saved tasks   |
+| `/tasks/create/`    | Create a task      |
+| `/tasks/<id>/edit/` | Edit one task      |
+| `/admin/`           | Django admin panel |
 
 ## 7. Templates and Design Process
 

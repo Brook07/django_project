@@ -37,6 +37,15 @@ def task_update(request, pk):
 
     return render(request, 'home/task_form.html', {'form': form})
 
+def task_delete(request, pk):
+    task = get_object_or_404(Task, pk=pk)
+
+    if request.method == 'POST':
+        task.delete()
+        messages.success(request, 'Task deleted successfully.')
+        return redirect('task_list')
+
+    return render(request, 'home/task_confirm_delete.html', {'task': task})
 
 def show_home(request):
     return render(request, 'home/home.html')

@@ -56,6 +56,14 @@
                   <td><span class="badge text-bg-primary">{{ task.status }}</span></td>
                   <td class="text-end">
                     <a class="btn btn-sm btn-outline-primary" href="{% url 'task_update' task.pk %}">Edit</a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteTaskModal"
+                      data-task-title="{{ task.title }}"
+                      data-delete-url="{% url 'task_delete' task.pk %}"
+                    >Delete</button>
                   </td>
                 </tr>
               {% empty %}
@@ -70,5 +78,36 @@
         </div>
       </div>
     </main>
+
+    <div class="modal fade" id="deleteTaskModal" tabindex="-1" aria-labelledby="deleteTaskModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="deleteTaskModalLabel">Delete task?</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            Are you sure you want to delete <strong id="deleteTaskTitle"></strong>? This action cannot be undone.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <form id="deleteTaskForm" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Delete task</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const deleteTaskModal = document.getElementById('deleteTaskModal');
+      deleteTaskModal.addEventListener('show.bs.modal', (event) => {
+        const button = event.relatedTarget;
+        document.getElementById('deleteTaskTitle').textContent = button.dataset.taskTitle;
+        document.getElementById('deleteTaskForm').action = button.dataset.deleteUrl;
+      });
+    </script>
   </body>
 </html>
