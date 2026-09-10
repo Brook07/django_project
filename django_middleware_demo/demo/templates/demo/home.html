@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Middleware control room</title>
+    <link rel="stylesheet" href="{% static 'demo/styles.css' %}">
+</head>
+<body>
+    <main class="shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Django request lifecycle</p>
+                <h1>Middleware <span>control room</span></h1>
+                <p class="lede">See how a request travels through the stack, where each hook runs, and what comes back to the browser.</p>
+            </div>
+            <div class="request-badge">
+                <span class="pulse"></span>
+                <div><small>LIVE REQUEST</small><strong>{{ http_method }} {{ path }}</strong></div>
+            </div>
+        </header>
+
+        <section class="stats" aria-label="Request summary">
+            <div class="stat"><span class="stat-label">Status</span><strong>200 OK</strong><span class="stat-note">Home view executed successfully.</span></div>
+            <div class="stat"><span class="stat-label">Response</span><strong>TemplateResponse</strong><span class="stat-note">rendered after hooks</span></div>
+            <div class="stat"><span class="stat-label">Timing</span><strong>X-Request-Time-ms</strong><span class="stat-note">added by middleware</span></div>
+        </section>
+
+        <section class="content-grid">
+            <div class="panel pipeline-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Inside the onion</p><h2>Request pipeline</h2></div><span class="tag">6 stages</span></div>
+                <ol class="pipeline">
+                    {% for number, title, description in pipeline_steps %}
+                    <li><span class="step-number">{{ number }}</span><div><strong>{{ title }}</strong><p>{{ description }}</p></div>{% if not forloop.last %}<span class="connector"></span>{% endif %}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="panel hooks-panel">
+                <div class="panel-heading"><div><p class="eyebrow">Optional hooks</p><h2>What each hook does</h2></div></div>
+                <div class="hook-list">
+                    {% for name, timing, description in hooks %}
+                    <article class="hook"><code>{{ name }}</code><span>{{ timing }}</span><p>{{ description }}</p></article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="demo-strip">
+            <div><p class="eyebrow">Try the other paths</p><h2>Watch middleware react</h2><p>Each route isolates a different part of the lifecycle. Open one, then check the terminal for the matching hook logs.</p></div>
+            <nav class="demo-links" aria-label="Middleware demonstrations">
+                <a href="{% url 'user-info' %}"><span class="link-icon">01</span><span><strong>Template context</strong><small>See a value changed before render</small></span><b>→</b></a>
+                <a href="{% url 'error-demo' %}"><span class="link-icon warning">02</span><span><strong>Exception handling</strong><small>See a controlled HTTP 500 response</small></span><b>→</b></a>
+            </nav>
+        </section>
+
+        <footer><span>demo.middleware</span><span>Built to make the invisible request chain visible.</span></footer>
+    </main>
+</body>
+</html>

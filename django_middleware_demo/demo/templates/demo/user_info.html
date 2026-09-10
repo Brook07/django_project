@@ -1,10 +1,27 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>TemplateResponse demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TemplateResponse | Middleware control room</title>
+    <link rel="stylesheet" href="{% static 'demo/styles.css' %}">
 </head>
 <body>
-    <h1>{{ display_name }}</h1>
+    <main class="shell detail-shell">
+        <a class="back-link" href="{% url 'home' %}">← Back to control room</a>
+        <header class="detail-hero">
+            <p class="eyebrow">Hook demonstration / 01</p>
+            <h1>Context, <span>rewritten.</span></h1>
+            <p class="lede">A TemplateResponse keeps its context available long enough for middleware to inspect and change it before the browser receives HTML.</p>
+        </header>
+        <section class="context-flow">
+            <article class="context-card original-card"><span class="card-kicker">VIEW CONTEXT</span><h2>{{ original_display_name }}</h2><p>Set by <code>user_info()</code> before the response leaves the view.</p></article>
+            <div class="flow-arrow">→<small>middleware changes<br>context before render</small></div>
+            <article class="context-card changed-card"><span class="card-kicker">BROWSER OUTPUT</span><h2>{{ display_name }}</h2><p>Changed by <code>process_template_response()</code>.</p></article>
+        </section>
+        <section class="explain-panel"><p class="eyebrow">Why this works</p><h2>TemplateResponse delays rendering</h2><p>Unlike an already-rendered response, this response still has <code>context_data</code> when the hook runs. The middleware updates that context, and Django renders the final value afterward.</p></section>
+        <a class="return-button" href="{% url 'home' %}">Explore another middleware stage <span>→</span></a>
+    </main>
 </body>
 </html>
