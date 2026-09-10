@@ -1,7 +1,11 @@
 # Django Middleware Demo
 
-This project is a small, runnable implementation of the supplied Django Middleware
-guide. It is intentionally separate from the other projects in this repository.
+This project is a small, runnable Django application that demonstrates how
+middleware wraps a request, a view, and the response returned to the browser. It
+is intentionally separate from the other projects in this repository.
+
+The home page presents the request pipeline visually, while the other two routes
+demonstrate template-response and exception middleware hooks.
 
 ## What middleware is
 
@@ -33,14 +37,27 @@ The final callable eventually invokes the URL-matched view. Middleware should al
 return an `HttpResponse`-like object unless it deliberately short-circuits with its
 own response.
 
-## Function-based middleware
+## Middleware included in this demo
+
+The custom middleware is registered in `config/settings.py` in this order:
+
+1. `request_logger` (function-based middleware)
+2. `OnionMiddleware` (class-based middleware)
+3. `ProcessViewMiddleware`
+4. `ExceptionMiddleware`
+5. `TemplateContextMiddleware`
+
+The standard Django middleware remains before these custom entries. Middleware
+order matters because each layer enters in order and exits in reverse order.
+
+### Function-based middleware
 
 `request_logger` in `demo/middleware.py` is a middleware factory. Its outer function
 runs when Django builds the middleware chain, normally once per process. The nested
 function runs for every request. This example measures request time and adds an
 `X-Request-Time-ms` response header.
 
-## Class-based middleware
+### Class-based middleware
 
 `OnionMiddleware` uses the same protocol in class form:
 
@@ -55,9 +72,9 @@ The project also demonstrates Django's optional hooks:
 
 | Hook | When it runs | This project |
 | --- | --- | --- |
-| `process_view()` | Just before the selected view | Logs the view name; returning `None` continues normally |
-| `process_exception()` | When a view raises an exception | Returns a controlled HTTP 500 response |
-| `process_template_response()` | When a view returns `TemplateResponse` | Changes `display_name` before rendering |
+| `process_view()` | Just before the selected view | Logs the view name and returns `None`, so the view continues normally. |
+| `process_exception()` | When a view raises an exception | Returns a controlled HTTP 500 response. |
+| `process_template_response()` | When a view returns a `TemplateResponse` | Changes `display_name` before rendering. |
 
 `process_view()` can return an `HttpResponse` to skip the view entirely. The demo
 returns `None`, so the view runs. In production, exception middleware should avoid
@@ -73,7 +90,23 @@ context first.
 
 The `/user/` view supplies `Original value from the view`, while
 `TemplateContextMiddleware` changes it to `Value changed by middleware` before the
-template is rendered.
+template is rendered. The home page also uses `TemplateResponse`, so the template
+response hook participates in the normal request flow there.
+
+## Demo routes
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Shows the request pipeline and the `X-Request-Time-ms` response header. |
+| `/user/` | Shows `process_template_response()` changing template context. |
+| `/error/` | Raises a controlled `ValueError` so `process_exception()` can return HTTP 500. |
+| `/admin/` | Django's standard admin route. |
+
+To inspect the timing header from the command line:
+
+```bash
+curl -I http://127.0.0.1:8000/
+```
 
 ## Project layout
 
@@ -86,15 +119,15 @@ django_middleware_demo/
 |   |-- settings.py       # Middleware is registered here
 |   `-- urls.py           # Demo URLs
 `-- demo/
-    |-- middleware.py     # All custom middleware examples
-    |-- views.py
-    |-- tests.py
-    `-- templates/demo/user_info.html
+    |-- middleware.py          # All custom middleware examples
+    |-- views.py               # Three demo views
+    |-- tests.py               # Middleware behavior tests
+    `-- templates/demo/        # Home and TemplateResponse pages
 ```
 
 ## Run the project
 
-From this directory:
+From `django_middleware_demo/`:
 
 ```bash
 python3 -m venv .venv
@@ -105,11 +138,13 @@ python3 -m venv .venv
 
 Then visit:
 
-- `http://127.0.0.1:8000/` to see the normal view and response header.
+- `http://127.0.0.1:8000/` to see the request pipeline and response header.
 - `http://127.0.0.1:8000/error/` to see `process_exception()` handle an error.
 - `http://127.0.0.1:8000/user/` to see `process_template_response()` change context.
 
-The terminal shows initialization once and the before/after order for each request.
+The terminal prints middleware initialization once, then logs the selected view and
+the before/after order for each request. The development server uses Django's
+default `DEBUG = True` setting; do not use these settings as-is in production.
 
 ## Verify the implementation
 
