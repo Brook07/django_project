@@ -1,3 +1,5 @@
+a
+
 # Django Middleware Demo
 
 This project is a small, runnable Django application that demonstrates how
@@ -55,7 +57,10 @@ order matters because each layer enters in order and exits in reverse order.
 `request_logger` in `demo/middleware.py` is a middleware factory. Its outer function
 runs when Django builds the middleware chain, normally once per process. The nested
 function runs for every request. This example measures request time and adds an
-`X-Request-Time-ms` response header.
+`X-Request-Time-ms` response header. It also creates a unique `X-Request-ID`,
+stores it on the request for views and logging, and returns it to the browser.
+The matching `Server-Timing` header lets browser developer tools display the
+middleware duration as a performance metric.
 
 ### Class-based middleware
 
@@ -70,11 +75,11 @@ function runs for every request. This example measures request time and adds an
 
 The project also demonstrates Django's optional hooks:
 
-| Hook | When it runs | This project |
-| --- | --- | --- |
-| `process_view()` | Just before the selected view | Logs the view name and returns `None`, so the view continues normally. |
-| `process_exception()` | When a view raises an exception | Returns a controlled HTTP 500 response. |
-| `process_template_response()` | When a view returns a `TemplateResponse` | Changes `display_name` before rendering. |
+| Hook                            | When it runs                              | This project                                                            |
+| ------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `process_view()`              | Just before the selected view             | Logs the view name and returns`None`, so the view continues normally. |
+| `process_exception()`         | When a view raises an exception           | Returns a controlled HTTP 500 response.                                 |
+| `process_template_response()` | When a view returns a`TemplateResponse` | Changes`display_name` before rendering.                               |
 
 `process_view()` can return an `HttpResponse` to skip the view entirely. The demo
 returns `None`, so the view runs. In production, exception middleware should avoid
@@ -95,18 +100,21 @@ response hook participates in the normal request flow there.
 
 ## Demo routes
 
-| URL | Purpose |
-| --- | --- |
-| `/` | Shows the request pipeline and the `X-Request-Time-ms` response header. |
-| `/user/` | Shows `process_template_response()` changing template context. |
-| `/error/` | Raises a controlled `ValueError` so `process_exception()` can return HTTP 500. |
-| `/admin/` | Django's standard admin route. |
+| URL         | Purpose                                                                           |
+| ----------- | --------------------------------------------------------------------------------- |
+| `/`       | Shows the request pipeline and the request ID.                                   |
+| `/user/`  | Shows`process_template_response()` changing template context.                   |
+| `/error/` | Raises a controlled`ValueError` so `process_exception()` can return HTTP 500. |
+| `/admin/` | Django's standard admin route.                                                    |
 
 To inspect the timing header from the command line:
 
 ```bash
 curl -I http://127.0.0.1:8000/
 ```
+
+The response includes `X-Request-ID`, `X-Request-Time-ms`, and `Server-Timing`.
+The request ID is useful for matching a browser response to server-side logs.
 
 ## Project layout
 

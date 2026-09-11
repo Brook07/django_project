@@ -9,6 +9,7 @@ def home(request):
 		{
 			'http_method': request.method,
 			'path': request.path,
+			'request_id': request.request_id,
 			'pipeline_steps': [
 				('01', 'Request enters', 'Django receives the browser request.'),
 				('02', 'Function middleware', 'request_logger starts the timer.'),

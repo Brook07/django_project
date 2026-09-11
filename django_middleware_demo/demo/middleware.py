@@ -1,4 +1,5 @@
 import time
+from uuid import uuid4
 
 from django.http import HttpResponse
 
@@ -8,10 +9,14 @@ def request_logger(get_response):
     print('request_logger initialized once')
 
     def middleware(request):
+        request_id = uuid4().hex
+        request.request_id = request_id
         started_at = time.perf_counter()
         response = get_response(request)
         duration_ms = (time.perf_counter() - started_at) * 1000
+        response['X-Request-ID'] = request_id
         response['X-Request-Time-ms'] = f'{duration_ms:.2f}'
+        response['Server-Timing'] = f'middleware;dur={duration_ms:.2f}'
         return response
 
     return middleware

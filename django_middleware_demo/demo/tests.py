@@ -1,4 +1,5 @@
 from django.test import TestCase
+from uuid import UUID
 
 
 class MiddlewareDemoTests(TestCase):
@@ -7,6 +8,10 @@ class MiddlewareDemoTests(TestCase):
 
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, 'Home view executed successfully.')
+		self.assertTrue(response.headers['X-Request-ID'])
+		UUID(response.headers['X-Request-ID'])
+		self.assertRegex(response.headers['X-Request-Time-ms'], r'^\d+\.\d{2}$')
+		self.assertRegex(response.headers['Server-Timing'], r'^middleware;dur=\d+\.\d{2}$')
 
 	def test_exception_middleware_returns_friendly_response(self):
 		response = self.client.get('/error/')
