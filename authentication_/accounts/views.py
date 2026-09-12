@@ -4,6 +4,10 @@ from django.contrib.auth.decorators import login_required
 from .forms import UserRegisterForm
 
 
+def home(request):
+    return render(request, "accounts/home.html")
+
+
 def login_view(request):
     if request.method == "POST":
 
