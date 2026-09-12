@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+</head>
+
+<body>
+
+    <h1>My Profile</h1>
+
+    <hr>
+
+    <h2>Account Information</h2>
+
+    <p>
+        <strong>Username:</strong>
+        {{ request.user.username }}
+    </p>
+
+    <p>
+        <strong>Email:</strong>
+        {{ request.user.email }}
+    </p>
+
+    <p>
+        <strong>First Name:</strong>
+        {{ request.user.first_name }}
+    </p>
+
+    <p>
+        <strong>Last Name:</strong>
+        {{ request.user.last_name }}
+    </p>
+
+    <p>
+        <strong>Date Joined:</strong>
+        {{ request.user.date_joined }}
+    </p>
+
+    <hr>
+
+    <a href="{% url 'dashboard' %}">
+        Back to Dashboard
+    </a>
+
+    <br><br>
+
+    <a href="{% url 'logout' %}">
+        Logout
+    </a>
+
+</body>
+</html>
+
+<a href="{% url 'profile' %}">
+    My Profile
+</a>
