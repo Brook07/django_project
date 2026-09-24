@@ -1,8 +1,13 @@
-<!DOCTYPE html>
-<html>
-    <body>
-        <h1>Welcome, {{ username }}!</h1>
-        <p>You are signed in.</p>
-        <a href="{% url 'logout' %}">Sign out</a>
-    </body>
-</html>
+{% extends "accounts/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="card welcome">
+    <div class="icon">✓</div>
+    <h1>Welcome, {{ username }}!</h1>
+    <p class="subtitle">You are signed in successfully.</p>
+
+    <a class="button-link" href="{% url 'logout' %}">Sign out</a>
+</section>
+{% endblock %}

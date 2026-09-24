@@ -1,8 +1,17 @@
-<html>
-    <body>
-        <h1>Logged out</h1>
-        <p>You have been successfully logged out.</p>
-        <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
-        <p>Need an account? <a href="{% url 'register' %}">Sign up</a></p>
-    </body>
-</html>
+{% extends "accounts/base.html" %}
+
+{% block title %}Signed Out{% endblock %}
+
+{% block content %}
+<section class="card welcome">
+    <div class="icon">✓</div>
+    <h1>Signed out</h1>
+    <p class="subtitle">You have been successfully signed out.</p>
+
+    <a class="button-link" href="{% url 'login' %}">Sign in</a>
+    <p class="switch">
+        Need an account?
+        <a href="{% url 'register' %}">Sign up</a>
+    </p>
+</section>
+{% endblock %}

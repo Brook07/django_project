@@ -1,18 +1,21 @@
-<html>
-    <head>
-        <title>Register</title>
-    </head>
-    <body>
-        <h1>Register</h1>
-        
-        <form method="POST">
+{% extends "accounts/base.html" %}
 
-            {% csrf_token %}
-            {{ form.as_p }}
-        
-        <button type="submit">Register</button>
+{% block title %}Create Account{% endblock %}
 
-        </form>
-        <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
-    </body>
-</html>
+{% block content %}
+<section class="card">
+    <h1>Create your account</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Create account</button>
+    </form>
+
+    <p class="switch">
+        Already have an account?
+        <a href="{% url 'login' %}">Sign in</a>
+    </p>
+</section>
+{% endblock %}
