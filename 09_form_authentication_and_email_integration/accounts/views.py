@@ -4,10 +4,30 @@ from .forms import UserForm
 
 # Create your views here.
 def signup(request):
-    return render(request, 'accounts/signup.html')
+    return redirect('register')
 
 def login(request):
-    return render(request, 'accounts/login.html')
+    error = None
+
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = User.objects.filter(username=username, password=password).first()
+
+        if user:
+            request.session['username'] = user.username
+            return redirect('dashboard')
+
+        error = 'Invalid username or password.'
+
+    return render(request, 'accounts/login.html', {'error': error})
+
+def dashboard(request):
+    username = request.session.get('username')
+    if not username:
+        return redirect('login')
+
+    return render(request, 'accounts/dashboard.html', {'username': username})
 
 def logout(request):
     return render(request, 'accounts/logout.html')
@@ -20,7 +40,7 @@ def register(request):
 
         if form.is_valid():
             form.save() 
-            return redirect('register')
+            return redirect('login')
 
     else:
         form = UserForm()
