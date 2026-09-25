@@ -46,3 +46,19 @@ def register(request):
         form = UserForm()
 
     return render(request, 'accounts/register.html', {'form': form})
+
+
+from django.core.mail import send_mail
+from django.shortcuts import render
+
+
+def test_email(request):
+
+    send_mail(
+        'Test Email',
+        'Hello! This email was sent from Django.',
+        'yourgmail@gmail.com',
+        ['your_other_email@gmail.com'],
+    )
+
+    return render(request, 'accounts/email_success.html')
