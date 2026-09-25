@@ -1,5 +1,10 @@
-from django.shortcuts import render, redirect
-from .models import User
+from django.contrib.auth import authenticate
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
+from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
+from django.shortcuts import redirect, render
+
 from .forms import UserForm
 
 # Create your views here.
@@ -12,25 +17,37 @@ def login(request):
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
-        user = User.objects.filter(username=username, password=password).first()
 
-        if user:
-            request.session['username'] = user.username
+        user = authenticate(
+            request,
+            username=username, 
+            password=password,
+            )
+
+        
+        if user is not None:
+            auth_login(request, user)
             return redirect('dashboard')
 
         error = 'Invalid username or password.'
 
-    return render(request, 'accounts/login.html', {'error': error})
+    return render(
+        request, 
+        'accounts/login.html', 
+        {'error': error}
+        )
 
+@login_required
 def dashboard(request):
-    username = request.session.get('username')
-    if not username:
-        return redirect('login')
-
-    return render(request, 'accounts/dashboard.html', {'username': username})
+    return render(
+        request,
+        'accounts/dashboard.html',
+        {'username': request.user.username},
+    )
 
 def logout(request):
-    return render(request, 'accounts/logout.html')
+    auth_logout(request)
+    return redirect('login')
 
 
 def register(request):
@@ -39,26 +56,20 @@ def register(request):
         form = UserForm(request.POST)
 
         if form.is_valid():
-            form.save() 
-            return redirect('login')
+            user = form.save()
+            send_mail(
+                'Welcome to the application',
+                f'Hello {user.username}, your account was created successfully.',
+                None,
+                [user.email],
+            )
+            return render(
+                request,
+                'accounts/email_success.html',
+                {'email': user.email},
+            )
 
     else:
         form = UserForm()
 
     return render(request, 'accounts/register.html', {'form': form})
-
-
-from django.core.mail import send_mail
-from django.shortcuts import render
-
-
-def test_email(request):
-
-    send_mail(
-        'Test Email',
-        'Hello! This email was sent from Django.',
-        'yourgmail@gmail.com',
-        ['your_other_email@gmail.com'],
-    )
-
-    return render(request, 'accounts/email_success.html')
