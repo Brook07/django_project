@@ -136,3 +136,14 @@ a:hover {
     font-size: 26px;
     font-weight: bold;
 }
+
+
+.card .forgot-password {
+    width: 100%;
+    margin: 16px 0 0;
+    text-align: center !important;
+}
+
+.card .forgot-password a {
+    display: inline-block;
+}

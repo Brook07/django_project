@@ -1,254 +1,83 @@
-# Django Authentication Learning Roadmap
+# Password Management Implementation Sequence
 
-A step-by-step Django project for learning authentication fundamentals with server-rendered HTML and Django's built-in tools.
+This project uses Django's built-in `auth.User` (the model used by the current forms and `authenticate()`), Gmail SMTP, and server-rendered templates. Implement and test each step before moving to the next.
 
-## Goal
+## 1. Add the OTP model
 
-Build a simple authentication system using:
+In `accounts/models.py`, add `PasswordResetOTP` with `email`, `otp_hash`, `expires_at`, `attempts`, `verified_at`, `used_at`, and `created_at`. Store only the hashed OTP; index `email` and delete expired rows through cleanup. Do not use the unused `accounts.User` model for authentication.
 
-- Django
-- HTML and CSS templates
-- Django Forms and ModelForms
-- Django ORM
-- Gmail SMTP
-- Django's built-in authentication system
-
-This project intentionally does not use React, Django REST Framework, or complex third-party libraries. The implementation should grow one step at a time so each Django concept can be understood before moving on.
-
-## Learning Sequence
-
-Work through these steps in order. Do not implement future steps automatically.
-
-### Step 1: User Model
-
-- Review the current `User` model.
-- Prefer Django's built-in authentication system where appropriate.
-- Make sure passwords are securely hashed.
-- Never store plaintext passwords.
-
-### Step 2: Registration
-
-Build the registration flow:
-
-```text
-GET  /register/  -> display the form
-POST /register/  -> validate the form
-                   create the user
-                   save the user securely
-```
-
-Use simple Django templates and forms.
-
-### Step 3: Login
-
-Build the login flow:
-
-```text
-POST /login/  -> authenticate the user
-                 create a session
-                 redirect to the dashboard
-```
-
-### Step 4: Logout
-
-Build the logout flow:
-
-```text
-GET /logout/  -> destroy the session
-                redirect to the login page
-```
-
-### Step 5: Protected Page
-
-Create a simple dashboard at:
-
-```text
-/dashboard/
-```
-
-Only authenticated users should be able to access it.
-
-### Step 6: Email Integration
-
-Use the tested Gmail SMTP configuration.
-
-After successful registration:
-
-```text
-Register
-   |
-   v
-Create user
-   |
-   v
-Generate verification token
-   |
-   v
-Send verification email
-```
-
-### Step 7: Email Verification
-
-Create the verification route:
-
-```text
-/verify/<token>/
-```
-
-When a user clicks the email link:
-
-```text
-token -> validate -> mark email as verified
-```
-
-Only verified users should be allowed to log in.
-
-### Step 8: Authorization
-
-Learn and implement:
-
-- `login_required`
-- User permissions
-- User-specific data
-- Protected views
-
-### Step 9: Password Reset
-
-Implement this only after the previous steps work:
-
-```text
-Forgot password
-      |
-      v
-Send email
-      |
-      v
-Open reset link
-      |
-      v
-Set a new password
-```
-
-## Rules for Copilot and Contributors
-
-1. Work strictly in the sequence above.
-2. Do not implement future steps automatically.
-3. Before changing code, inspect the existing project structure and the relevant files.
-4. Explain the current behavior and the proposed change before editing.
-5. Make the smallest change needed for the current step.
-6. Use Django's built-in authentication APIs where they are appropriate.
-7. Never store or log plaintext passwords.
-8. Run a focused validation command after each change, such as `python manage.py check` or a relevant test.
-9. Do not introduce React, DRF, or complex libraries unless the learning goal changes.
-10. Keep unrelated refactoring out of each step.
-
-## Local Setup
-
-### 1. Activate the virtual environment
-
-From the project directory:
+Run:
 
 ```bash
-source /home/utsav/Documents/django_project/venv/bin/activate
-```
-
-If your virtual environment is stored elsewhere, activate that environment instead.
-
-### 2. Install dependencies
-
-```bash
-python -m pip install django python-dotenv
-```
-
-### 3. Configure environment variables
-
-Create a local `.env` file in the project root. Do not commit it to version control.
-
-```env
-EMAIL_HOST_USER=your-gmail-address@gmail.com
-EMAIL_HOST_PASSWORD=your-gmail-app-password
-```
-
-For Gmail SMTP, use a Google App Password rather than your normal Gmail password. App Passwords require two-step verification to be enabled on the Google account.
-
-### 4. Run database migrations
-
-```bash
+python manage.py makemigrations accounts
 python manage.py migrate
 ```
 
-### 5. Check the project
+## 2. Add forms
 
-```bash
-python manage.py check
-```
+In `accounts/forms.py`, add:
 
-### 6. Start the development server
+- `ForgotPasswordForm`: email.
+- `VerifyOTPForm`: six-digit OTP.
+- `SetNewPasswordForm`: new password and confirmation, using Django password validators.
+- `ChangePasswordForm`: use Django's built-in `PasswordChangeForm`.
 
-```bash
-python manage.py runserver
-```
+## 3. Add OTP and email logic
 
-Open <http://127.0.0.1:8000/> in a browser.
+In `accounts/views.py` or a small `accounts/services.py` helper:
 
-## Project Structure
+1. Normalize the submitted email.
+2. Generate a cryptographically secure six-digit value with `secrets.randbelow(1_000_000)` and left-pad it; replace any active OTP for that email.
+3. Hash it with `make_password()` before saving it with a short expiry, such as 10 minutes.
+4. Send the plain OTP through the existing `send_mail()` Gmail SMTP settings. Never log or save the plain OTP.
+5. On verification, reject expired or used OTPs, increment attempts on failure, and lock the record after 5 failed attempts. Compare with `check_password()`.
+6. After success, mark `verified_at` and store only a short-lived, session-bound reset authorization flag. Permit one password reset only, then set `used_at`.
 
-```text
-.
-├── manage.py
-├── db.sqlite3
-├── accounts/
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   ├── views.py
-│   ├── templates/accounts/
-│   └── static/accounts/
-└── form_authentication_and_email_integration/
-    ├── settings.py
-    ├── urls.py
-    ├── asgi.py
-    └── wsgi.py
-```
+## 4. Implement forgot-password views
 
-## Security Notes
+Add views in `accounts/views.py`:
 
-- Keep `.env` and email credentials private.
-- Use Django password hashing through `create_user()` or `set_password()`.
-- Do not assign a raw password directly to `user.password`.
-- Keep `SECRET_KEY` private in real deployments.
-- `DEBUG = True` and Django's development server are for local development only.
-- Gmail SMTP credentials should never be hard-coded in source files.
+- `forgot_password`: GET shows the form; valid POST creates and sends an OTP, then redirects to verification. Always use a generic response so email addresses cannot be enumerated.
+- `verify_otp`: validates the OTP and redirects to the new-password page only after success.
+- `reset_password`: requires the session authorization, validates `SetNewPasswordForm`, calls `user.set_password()`, saves, consumes the OTP, clears reset session keys, and redirects to login.
 
-## Current Learning Boundary
+## 5. Implement change-password view
 
-Complete and test one step before starting the next. At each stage, verify the URL, form behavior, redirects, authentication state, and error handling before adding more functionality.
+Add `change_password`, protected by `@login_required`. Bind `PasswordChangeForm(request.user, request.POST)`, which verifies the current password and validates the new password plus confirmation. On success call `form.save()`, use `update_session_auth_hash()` to keep the user logged in, and redirect with a success message.
 
-## Implementation Locations
+## 6. Add URLs
 
-The README describes the plan. Add the implementation to the Django files below:
-
-| Learning step | Main files |
-|---|---|
-| User model | `accounts/models.py`, migrations |
-| Registration | `accounts/forms.py`, `accounts/views.py`, `accounts/urls.py`, `accounts/templates/accounts/register.html` |
-| Login | `accounts/views.py`, `accounts/urls.py`, `accounts/templates/accounts/login.html` |
-| Logout | `accounts/views.py`, `accounts/urls.py` |
-| Protected dashboard | `accounts/views.py`, `accounts/templates/accounts/dashboard.html` |
-| Email integration | `form_authentication_and_email_integration/settings.py`, `accounts/views.py` |
-| Email verification | `accounts/models.py`, `accounts/views.py`, `accounts/urls.py`, templates, migrations |
-| Authorization | `accounts/views.py`, models, templates |
-| Password reset | `accounts/views.py`, `accounts/urls.py`, templates, email settings |
-
-### Current Progress
-
-The project is currently working on **Step 1: User Model**.
-
-Before moving to registration, replace the custom plaintext-password approach with Django's built-in authentication system. The implementation should use Django's password hashing APIs and should never compare or save raw passwords. After Step 1 is complete, update this section to:
+In `accounts/urls.py`, add:
 
 ```text
-Current step: Step 2 - Registration
-Completed: Step 1 - User Model
+/forgot-password/       -> forgot_password
+/verify-otp/            -> verify_otp
+/reset-password/        -> reset_password
+/change-password/       -> change_password (login required)
 ```
 
-Keep progress notes here, but keep Python, HTML, and CSS implementation in the project files listed above.
+Keep the existing login, registration, logout, and dashboard routes unchanged.
+
+## 7. Add templates
+
+Create under `accounts/templates/accounts/`:
+
+- `forgot_password.html`: email form and generic submit result.
+- `verify_otp.html`: six-digit OTP form, expiry and attempt errors, and a throttled resend link.
+- `reset_password.html`: new password and confirmation form.
+- `change_password.html`: current, new, and confirmation password fields.
+
+Include `{% csrf_token %}`, display form errors, preserve the existing base styling, and link to the new routes from login/dashboard as appropriate.
+
+## 8. Security checklist
+
+- Use Gmail App Passwords from `.env`; never hard-code or expose SMTP credentials.
+- Enforce OTP expiry, a maximum of 5 attempts, one-time use, resend throttling, and cleanup of old records.
+- Do not reveal whether an email exists; rate-limit forgot-password requests and OTP verification.
+- Keep reset authorization in the server-side session, rotate or flush it after reset, and use HTTPS in production.
+- Use `create_user()`, `set_password()`, or Django password forms; never assign plaintext to `user.password`.
+- Keep CSRF protection enabled and never log passwords or OTPs.
+
+## 9. Test in this order
+
+Run `python manage.py check`, then `python manage.py test`. Add tests for: valid, invalid, expired, and one-time OTPs; five-attempt lockout; generic unknown-email responses; password reset with matching and mismatched passwords; old-password rejection after reset; authenticated-only change-password access; wrong current password; successful change; and session preservation. Finally test the complete Gmail email flow manually with a test account.
